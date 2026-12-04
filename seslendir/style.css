@@ -1,0 +1,16 @@
+.tool { max-width: 740px; }
+.tool fieldset { min-inline-size: 0; border: 0; padding: 0; }
+.tool legend, label[for="text"] { font-size: 1rem; font-weight: 600; }
+.voice-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.voice-tabs label { display: flex; align-items: center; gap: 5px; padding: 5px 8px; min-height: var(--control-height); border: 1px solid var(--line); border-radius: var(--control-radius); cursor: pointer; }
+.voice-tabs label:has(input:checked) { border-color: var(--ink); background: var(--glass); }
+.tool .voice-tabs input { width: auto; min-height: 0; margin: 0; accent-color: var(--ink); }
+.voice-controls { display: grid; gap: 5px; max-width: 440px; }
+.tool audio { display: block; width: min(100%, 440px); }
+.tool textarea { display: block; resize: vertical; min-height: 140px; }
+.tone-tools { margin: 6px 0; }
+.text-note { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#text-count { color: var(--mute); white-space: nowrap; font-size: .75rem; }
+#voice-name { overflow-wrap: anywhere; }
+#progress { display: block; width: 100%; height: 8px; accent-color: var(--ink); }
+.tool footer { margin-top: 20px; }

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Metni Seslendir · Dijital Çakı</title>
+<meta name="description" content="Türkçe metni hazır bir sesle veya kendi ses örneğinle seslendir ve WAV olarak indir.">
+<link rel="icon" href="/icons/dijital-caki.svg">
+<link rel="stylesheet" href="/tool.css?v=20261126d">
+<link rel="stylesheet" href="style.css?v=1">
+<script src="/theme.js?v=20261126c"></script>
+<script type="module" src="app.js?v=1"></script>
+</head>
+<body>
+<main class="tool">
+  <header>
+    <a class="back" href="/">Uygulamalar</a>
+    <h1>Metni Seslendir</h1>
+    <p class="intro">Türkçe metni bir hazır sesle veya verdiğin ses örneğiyle okut.</p>
+  </header>
+  <div class="row panel" aria-label="İşlem">
+    <button type="button" id="text-mode" aria-pressed="true">Metni seslendir</button>
+    <button type="button" id="convert-mode" aria-pressed="false">Sesi dönüştür</button>
+  </div>
+  <section class="panel" id="original-controls" hidden>
+    <label for="original">Dönüştürülecek konuşma</label>
+    <input id="original" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.opus,.flac,.webm" aria-describedby="original-note">
+    <p class="intro" id="original-note">2–9 saniyelik tek bir konuşma seç. Sözcükler ve konuşma ritmi kaynak kayıttan alınır.</p>
+  </section>
+  <fieldset class="panel">
+    <legend id="voice-legend">Ses seç</legend>
+    <div class="voice-tabs">
+      <label><input type="radio" name="source" value="preset" checked>Hazır ses</label>
+      <label><input type="radio" name="source" value="record">Sesini kaydet</label>
+      <label><input type="radio" name="source" value="upload">Ses dosyası</label>
+    </div>
+    <div id="preset-controls" class="voice-controls">
+      <label for="preset">Hazır ses</label>
+      <select id="preset">
+        <option value="berrak">Berrak · Kadın</option>
+        <option value="derin">Derin · Erkek</option>
+      </select>
+    </div>
+    <div id="record-controls" hidden>
+      <button id="record" type="button">Kaydı başlat</button>
+      <p class="intro">Mikrofona 5–12 saniye Türkçe konuş. Kayıt 12 saniyede durur.</p>
+    </div>
+    <div id="upload-controls" class="voice-controls" hidden>
+      <label for="reference">Örnek ses dosyası</label>
+      <input id="reference" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.opus,.flac,.webm">
+      <p class="intro">İlk 12 saniye kullanılır. Boyut sınırı 25 MB.</p>
+    </div>
+    <p id="voice-name" class="intro" hidden></p>
+    <audio id="voice-audio" controls preload="none" aria-label="Ses örneğini dinle"></audio>
+  </fieldset>
+
+  <section class="panel">
+    <div id="text-controls">
+    <label for="text">Okunacak metin</label>
+    <div class="row tone-tools" aria-label="Ton ekle">
+      <button type="button" data-tone="sakin">Sakin</button>
+      <button type="button" data-tone="doğal">Doğal</button>
+      <button type="button" data-tone="vurgulu">Vurgulu</button>
+    </div>
+    <textarea id="text" rows="8" maxlength="30000" placeholder="Okutmak istediğin metni buraya yaz veya yapıştır." aria-describedby="tone-note"></textarea>
+    <div class="text-note">
+      <p id="tone-note" class="intro">[sakin], [doğal], [vurgulu] bir sonraki etikete kadar geçerli.</p>
+      <span id="text-count"></span>
+    </div>
+    </div>
+    <div class="row">
+      <button id="generate" type="button" class="primary" disabled>Seslendir</button>
+      <button id="preview" type="button" disabled>Kısa önizleme</button>
+      <button id="cancel" type="button" hidden>İptal</button>
+    </div>
+    <progress id="progress" hidden aria-label="Seslendirme ilerlemesi"></progress>
+    <p id="status" role="status"></p>
+    <p class="intro" id="model-note"></p>
+  </section>
+
+  <section class="panel" id="result" aria-labelledby="result-title" hidden>
+    <h2 id="result-title">Oluşturulan ses</h2>
+    <audio id="output" controls aria-label="Oluşturulan sesi dinle"></audio>
+    <a class="button" id="download" download>WAV indir</a>
+  </section>
+  <footer class="intro">Chatterbox · <a href="https://huggingface.co/datasets/cloud0day3/alania-synthetic-speech-tr">Hazır sesler</a></footer>
+</main>
+</body>
+</html>
