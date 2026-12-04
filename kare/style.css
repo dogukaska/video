@@ -1,0 +1,4 @@
+#player video, #preview { max-height: 42vh; max-width: 100%; display: block; margin: 12px auto; }
+#work label { margin-top: 8px; }
+#result .button { display: inline-block; }
+[hidden] { display: none !important; }
