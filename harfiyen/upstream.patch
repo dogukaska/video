@@ -403,6 +403,66 @@ index d1039f5..6d80fbc 100644
          <button
            className={TP_BTN}
            onClick={player.toggle}
+diff --git a/src/captions/fonts.ts b/src/captions/fonts.ts
+index d9bdb54..989ff95 100644
+--- a/src/captions/fonts.ts
++++ b/src/captions/fonts.ts
+@@ -157,8 +157,8 @@ const loaded = new WeakMap<FontFaceSet, Map<string, Promise<void>>>();
+  * `italic` also loads its italic files, for the fonts that have them.
+  */
+ export function loadCaptionFont(id: FontId, set: FontFaceSet, italic = false): Promise<void> {
+-  let m = loaded.get(set);
+-  if (!m) loaded.set(set, (m = new Map()));
++  const m = loaded.get(set) ?? new Map<string, Promise<void>>();
++  loaded.set(set, m);
+   const f0 = fontById(id);
+   const withItalic = italic && !!f0.italicFiles;
+   const cacheKey = withItalic ? `${id}|italic` : id;
+@@ -169,22 +169,27 @@ export function loadCaptionFont(id: FontId, set: FontFaceSet, italic = false): P
+       if (f.id !== id) return loadCaptionFont(f.id, set, italic); // Not here: its fallback.
+       if (f.data) {
+         const face = new FontFace(captionFamily(id), f.data, f.weightRange ? { weight: f.weightRange } : {});
+-        await Promise.all([face.load().then((x) => set.add(x)), loadCaptionFont(FALLBACK, set)]);
++        const [ready] = await Promise.all([face.load(), loadCaptionFont(FALLBACK, set)]);
++        set.add(ready);
+         return;
+       }
+       const faces = (files: string[], style: "normal" | "italic") =>
+-        files.map(async (url, i) => {
++        files.map((url, i) => {
+           const face = new FontFace(captionFamily(id), `url(${url})`, {
+             weight: f.weightRange,
+             style,
+             unicodeRange: RANGES[i],
+           });
+-          set.add(await face.load());
++          return face.load();
+         });
+-      await Promise.all([
++      const ready = await Promise.all([
+         ...faces(f.files!, "normal"),
+         ...(withItalic ? faces(f.italicFiles!, "italic") : []),
+       ]);
++      for (const face of ready) set.add(face);
++    }).catch((error: unknown) => {
++      m.delete(cacheKey);
++      throw error;
+     });
+     m.set(cacheKey, p);
+   }
+diff --git a/src/components/CaptionStudio.tsx b/src/components/CaptionStudio.tsx
+index 872ffff..8b58b59 100644
+--- a/src/components/CaptionStudio.tsx
++++ b/src/components/CaptionStudio.tsx
+@@ -132,7 +132,7 @@ export function CaptionStudio({
+ 
+   // Font options render in their own typeface.
+   useEffect(() => {
+-    for (const f of [...FONTS, ...userFonts.fonts]) void loadCaptionFont(f.id, document.fonts);
++    for (const f of [...FONTS, ...userFonts.fonts]) void loadCaptionFont(f.id, document.fonts).catch(() => {});
+   }, [userFonts.fonts]);
+ 
+   const set = (patch: Partial<CaptionSettings>) => onChange(withOverrides(settings, patch));
 diff --git a/src/components/CropOverlay.tsx b/src/components/CropOverlay.tsx
 index 8a100e7..b4c039c 100644
 --- a/src/components/CropOverlay.tsx
@@ -533,6 +593,30 @@ index a5a575e..56db273 100644
                        : T.inspector.multilingual}
                  </dd>
                  <dt>{T.inspector.runsOn}</dt>
+diff --git a/src/components/KineticStudio.tsx b/src/components/KineticStudio.tsx
+index 1d26702..f47d5e3 100644
+--- a/src/components/KineticStudio.tsx
++++ b/src/components/KineticStudio.tsx
+@@ -51,7 +51,9 @@ function KineticCard({
+ 
+   useEffect(() => {
+     let live = true;
+-    loadCaptionFont(kinetic.font, document.fonts).then(() => live && setFontTick((n) => n + 1));
++    void loadCaptionFont(kinetic.font, document.fonts)
++      .then(() => live && setFontTick((n) => n + 1))
++      .catch(() => {});
+     return () => {
+       live = false;
+     };
+@@ -129,7 +131,7 @@ export function KineticControls({
+   const font = fontById(kinetic.font);
+ 
+   useEffect(() => {
+-    for (const f of [...FONTS, ...userFonts.fonts]) void loadCaptionFont(f.id, document.fonts);
++    for (const f of [...FONTS, ...userFonts.fonts]) void loadCaptionFont(f.id, document.fonts).catch(() => {});
+   }, [userFonts.fonts]);
+ 
+   const fontOptions = [
 diff --git a/src/components/Menu.tsx b/src/components/Menu.tsx
 index 1cedbd2..2544a83 100644
 --- a/src/components/Menu.tsx
@@ -582,6 +666,38 @@ index 1cedbd2..2544a83 100644
            className={`absolute top-[calc(100%+6px)] z-20 max-h-[calc(100dvh-64px)] max-w-[calc(100vw-20px)] overflow-y-auto rounded-[10px] border border-popover-line bg-popover p-1.5 shadow-[0_16px_40px_var(--shadow-pop),0_0_0_1px_var(--tint)] backdrop-blur-[16px] ${align === "left" ? "left-0" : "right-0"} ${width}`}
            role="menu"
          >
+diff --git a/src/components/StylePicker.tsx b/src/components/StylePicker.tsx
+index 1310dfc..8760643 100644
+--- a/src/components/StylePicker.tsx
++++ b/src/components/StylePicker.tsx
+@@ -63,9 +63,9 @@ function StyleCard({
+ 
+   useEffect(() => {
+     let live = true;
+-    loadCaptionFont(s.font, document.fonts, s.italic).then(
+-      () => live && setFontTick((n) => n + 1),
+-    );
++    void loadCaptionFont(s.font, document.fonts, s.italic)
++      .then(() => live && setFontTick((n) => n + 1))
++      .catch(() => {});
+     return () => {
+       live = false;
+     };
+diff --git a/src/components/Viewer.tsx b/src/components/Viewer.tsx
+index 1e142e1..b58ee2d 100644
+--- a/src/components/Viewer.tsx
++++ b/src/components/Viewer.tsx
+@@ -156,7 +156,9 @@ export function Viewer({
+   const activeItalic = !settings.kinetic?.on && !!settings.italic;
+   useEffect(() => {
+     let live = true;
+-    loadCaptionFont(activeFont, document.fonts, activeItalic).then(() => live && setFontTick((n) => n + 1));
++    void loadCaptionFont(activeFont, document.fonts, activeItalic)
++      .then(() => live && setFontTick((n) => n + 1))
++      .catch(() => {});
+     return () => {
+       live = false;
+     };
 diff --git a/src/i18n/en.ts b/src/i18n/en.ts
 index f1fbe40..f848ec0 100644
 --- a/src/i18n/en.ts
