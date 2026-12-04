@@ -948,6 +948,55 @@ index 56f312d..2acf596 100644
        live.get(m.jobId)?.stop();
        break;
      case "punctuate":
+diff --git a/src/worker/modelStore.ts b/src/worker/modelStore.ts
+index e4268fa..daddb4d 100644
+--- a/src/worker/modelStore.ts
++++ b/src/worker/modelStore.ts
+@@ -88,8 +88,13 @@ async function dropAll(cache: Cache, f: FileRequest) {
+ export async function allCached(urls: string[]): Promise<boolean> {
+   const cache = await openCache();
+   if (!cache) return false;
+-  for (const url of urls) if (!complete(await entriesOf(cache, { url, size: 0 }))) return false;
+-  return true;
++  try {
++    for (const url of urls) if (!complete(await entriesOf(cache, { url, size: 0 }))) return false;
++    return true;
++  } catch {
++    // A tab can lose storage access between opening the cache and reading it.
++    return false;
++  }
+ }
+ 
+ /**
+@@ -177,11 +182,11 @@ export async function fetchManifest<T = unknown>(url: string): Promise<{ data: T
+     offline = true;
+   }
+   const pathname = new URL(full).pathname;
+-  const hit =
+-    (await cache?.match(full)) ??
+-    (typeof caches !== "undefined" ? ((await caches.match(full)) ?? (await caches.match(pathname))) : undefined);
+-  if (!hit) return { data: null, offline };
+   try {
++    const hit =
++      (await cache?.match(full)) ??
++      (typeof caches !== "undefined" ? ((await caches.match(full)) ?? (await caches.match(pathname))) : undefined);
++    if (!hit) return { data: null, offline };
+     return { data: (await hit.json()) as T, offline };
+   } catch {
+     // A copy that is not JSON was kept by mistake: dropped, so the next try reads the network.
+@@ -398,7 +403,11 @@ export async function fetchAll(files: FileRequest[], onProgress: Progress): Prom
+ export async function listCached(): Promise<CachedFile[]> {
+   const cache = await openCache();
+   if (!cache) return [];
+-  return (await cache.keys()).map((req) => parseKey(req.url)).filter((c) => c.size > 0);
++  try {
++    return (await cache.keys()).map((req) => parseKey(req.url)).filter((c) => c.size > 0);
++  } catch {
++    return [];
++  }
+ }
+ 
+ export async function removeCached(keys: string[]): Promise<void> {
 diff --git a/vite.config.ts b/vite.config.ts
 index 3e0a4f0..57ee761 100644
 --- a/vite.config.ts
