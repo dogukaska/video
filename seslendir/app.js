@@ -253,17 +253,5 @@ window.addEventListener("pagehide", () => {
 });
 showReference();
 
-// GitHub Pages statik olduğu için çok iş parçacıklı WASM başlıklarını bu araç ekler.
-if (!globalThis.crossOriginIsolated && navigator.serviceWorker) {
-  const reloadForThreads = () => {
-    try {
-      if (text.value || counter || openingMic || recorder || convertingVoice || sessionStorage.getItem("seslendir-isolated")) return;
-      sessionStorage.setItem("seslendir-isolated", "1");
-      location.reload();
-    } catch {}
-  };
-  navigator.serviceWorker.addEventListener("controllerchange", reloadForThreads, { once: true });
-  navigator.serviceWorker.register("compute-sw.js").then(() => {
-    if (navigator.serviceWorker.controller) reloadForThreads();
-  }).catch(() => {});
-}
+// Hızlandırma bir sonraki gezinmede devreye girer. Açık sayfayı yenileme.
+if (navigator.serviceWorker) navigator.serviceWorker.register("compute-sw.js").catch(() => {});
