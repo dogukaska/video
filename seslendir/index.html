@@ -38,8 +38,18 @@
       <label for="preset">Hazır ses</label>
       <select id="preset">
         <option id="quick-voice" value="piper">Türkçe · Hızlı</option>
-        <option value="berrak">Berrak · Kadın</option>
-        <option value="derin">Derin · Erkek</option>
+        <optgroup label="Kadın sesleri">
+          <option value="berrak">Berrak · Dengeli</option>
+          <option value="duru">Duru · Net</option>
+          <option value="ada">Ada · Canlı</option>
+          <option value="selen">Selen · Sıcak</option>
+        </optgroup>
+        <optgroup label="Erkek sesleri">
+          <option value="derin">Derin · Yumuşak</option>
+          <option value="arda">Arda · Anlatıcı</option>
+          <option value="efe">Efe · Sakin</option>
+          <option value="mert">Mert · Tok</option>
+        </optgroup>
       </select>
     </div>
     <div id="record-controls" hidden>
