@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Videodan Kare Al · Dijital Çakı</title>
+<link rel="icon" href="/icons/dijital-caki.svg">
+<link rel="stylesheet" href="/tool.css?v=20261126d">
+<link rel="stylesheet" href="./style.css?v=1">
+<script src="/theme.js?v=20261126c"></script>
+<script type="module" src="./app.js?v=1"></script>
+</head>
+<body><main class="tool">
+<header><a class="back" href="/#video">Uygulamalar</a>
+<h1>Videodan Kare Al</h1>
+<p class="intro">Videodan bir fotoğraf seç veya zaman damgalı karelerle videonun özetini çıkar.</p></header>
+<section class="panel">
+<label for="file">Video seç</label><input id="file" type="file" accept="video/*,.mov,.m4v,.webm">
+<div id="player"></div>
+<div id="work" hidden>
+<label for="mode">Çıktı</label>
+<select id="mode"><option value="frame">Oynatıcıdaki kare · PNG</option><option value="sheet">Zaman damgalı kare özeti · JPG</option></select>
+<label id="count-label" hidden>Kare sayısı<select id="count"><option>4</option><option selected>9</option><option>16</option></select></label>
+<div class="row"><button id="make" class="primary" type="button">Görseli hazırla</button></div>
+</div>
+<p id="status" role="status"></p>
+<div id="result" hidden><img id="preview" alt="Kaydedilecek kareler"><a class="button primary" id="download">Görseli indir</a></div>
+</section></main></body></html>

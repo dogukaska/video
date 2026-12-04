@@ -19,3 +19,5 @@ Video Araçları’nda ses çıkarma ve GIF oluşturma özelliklerine Claude, vi
 [Video Düzenle](https://dogukaska.github.io/video/duzenle/) videoyu seçilen zaman aralığına kırpar, isteğe bağlı olarak sesi kaldırır ve cihazda H.264 MP4 üretir. Araç ve tarayıcı doğrulaması OpenAI Codex desteğiyle geliştirildi.
 
 [Harfiyen](https://dogukaska.github.io/video/harfiyen/) Türkçe yazıya döküm ve video altyazısı için Özcan Çelik’in MIT lisanslı [Harfiyen projesini](https://github.com/ozcancelik/harfiyen) kullanır. Video Araçları’na entegrasyon ve tarayıcı denetimleri OpenAI Codex desteğiyle yapıldı. [Derleme ve lisans bilgileri](harfiyen/README.md)
+
+[Videodan Kare Al](https://dogukaska.github.io/video/kare/) tarayıcının oynatabildiği bir videoda seçilen anı özgün çözünürlükte PNG olarak kaydeder. Kare özeti, videonun eşit aralıklı 4, 9 veya 16 karesini zaman damgalarıyla tek bir JPG’de birleştirir.
