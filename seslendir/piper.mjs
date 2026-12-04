@@ -1,4 +1,4 @@
-import * as localOrt from '../vendor/chatterbox/ort.wasm.min.mjs';
+import * as localOrt from './vendor/chatterbox/ort.wasm.min.mjs';
 const phonemizerModule = 'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/dist/piper-o91UDS6e.js';
 const phonemizerAssets = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/';
 

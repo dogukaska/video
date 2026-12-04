@@ -13,6 +13,7 @@ let counter = 0;
 let convertingVoice = false;
 const source = () => sources.find(input => input.checked).value;
 const presetUrl = () => new URL("voices/" + $("preset").value + ".wav", import.meta.url).href;
+const quickVoice = () => !convertingVoice && source() === "preset" && $("preset").value === "piper";
 const status = message => $("status").textContent = message;
 
 function controls() {
@@ -28,7 +29,8 @@ function controls() {
   $("text-controls").hidden = convertingVoice;
   $("preview").hidden = convertingVoice;
   $("generate").textContent = convertingVoice ? "Sesi dönüştür" : "Seslendir";
-  $("model-note").textContent = (convertingVoice ? "İlk kullanımda yaklaşık 410 MB" : "İlk kullanımda yaklaşık 470 MB") + " model indirilir. İşlem cihazında yapılır ve birkaç dakika sürebilir.";
+  const size = quickVoice() ? 64 : convertingVoice ? 410 : 470;
+  $("model-note").textContent = `İlk kullanımda yaklaşık ${size} MB model indirilir. İşlem cihazında yapılır.` + (quickVoice() ? "" : " Bu sesle işlem birkaç dakika sürebilir.");
   for (const name of ["preset", "record", "upload"]) $(name + "-controls").hidden = mode !== name;
   for (const input of sources) input.disabled = busy || recording;
   $("preset").disabled = busy;
@@ -50,9 +52,9 @@ function showReference() {
   referenceUrl = clip ? URL.createObjectURL(clip.blob) : null;
   const player = $("voice-audio");
   player.pause();
-  if (mode === "preset" || clip) player.src = mode === "preset" ? presetUrl() : referenceUrl;
+  if ((mode === "preset" && !quickVoice()) || clip) player.src = mode === "preset" ? presetUrl() : referenceUrl;
   else { player.removeAttribute("src"); player.load(); }
-  player.hidden = mode !== "preset" && !clip;
+  player.hidden = quickVoice() || (mode !== "preset" && !clip);
   $("voice-name").hidden = !clip;
   $("voice-name").textContent = clip?.name ?? "";
   controls();
@@ -82,7 +84,13 @@ $("preset").addEventListener("change", showReference);
 text.addEventListener("input", controls);
 $("original").addEventListener("change", () => { status(""); controls(); });
 for (const [id, convert] of [["text-mode", false], ["convert-mode", true]]) {
-  $(id).addEventListener("click", () => { convertingVoice = convert; status(""); controls(); });
+  $(id).addEventListener("click", () => {
+    convertingVoice = convert;
+    $("quick-voice").disabled = convert;
+    if (convert && $("preset").value === "piper") $("preset").value = "berrak";
+    status("");
+    showReference();
+  });
 }
 $("reference").addEventListener("change", () => {
   const file = $("reference").files[0];
@@ -167,7 +175,8 @@ function render(job) {
 function getWorker() {
   if (worker) return worker;
   worker = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
-  worker.onerror = () => {
+  worker.onerror = error => {
+    console.error(error.message || error);
     worker?.terminate();
     worker = null;
     if (current) finish(current, "Ses motoru başlatılamadı. Tarayıcıyı güncelle veya başka bir cihazda dene.");
@@ -181,6 +190,8 @@ function getWorker() {
     } else if (data.type === "part") {
       $("progress").value = data.index;
       status(job.convert ? "Ses dönüştürülüyor…" : `${data.index + 1} / ${job.count} bölüm seslendiriliyor…`);
+    } else if (data.type === "decoding") {
+      status(job.convert ? "Seçilen sese dönüştürülüyor…" : "Ses dalgası hazırlanıyor…");
     } else if (data.type === "audio") {
       job.pieces[data.index] = data.audio;
       $("progress").value = data.index + 1;
@@ -212,6 +223,10 @@ async function start(preview) {
   $("progress").removeAttribute("value");
   controls();
   try {
+    if (quickVoice()) {
+      getWorker().postMessage({ id: job.id, parts, quick: true });
+      return;
+    }
     const blob = clip?.blob ?? await fetch(url).then(response => {
       if (!response.ok) throw Error("Hazır ses yüklenemedi.");
       return response.blob();
@@ -237,3 +252,18 @@ window.addEventListener("pagehide", () => {
   if (recorder?.state === "recording") recorder.stop();
 });
 showReference();
+
+// GitHub Pages statik olduğu için çok iş parçacıklı WASM başlıklarını bu araç ekler.
+if (!globalThis.crossOriginIsolated && navigator.serviceWorker) {
+  const reloadForThreads = () => {
+    try {
+      if (text.value || counter || openingMic || recorder || convertingVoice || sessionStorage.getItem("seslendir-isolated")) return;
+      sessionStorage.setItem("seslendir-isolated", "1");
+      location.reload();
+    } catch {}
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", reloadForThreads, { once: true });
+  navigator.serviceWorker.register("compute-sw.js").then(() => {
+    if (navigator.serviceWorker.controller) reloadForThreads();
+  }).catch(() => {});
+}

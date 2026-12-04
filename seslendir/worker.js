@@ -28,11 +28,13 @@ async function speakWithVoice(text, intensity, progress) {
 }
 
 self.onmessage = async ({ data }) => {
-  const { id, samples, voice, parts, original } = data;
+  const { id, samples, voice, parts, original, quick } = data;
   const notify = message => postMessage({ id, ...message });
-  const progress = name => notify({ type: "model", message: modelNames[name] + " hazırlanıyor…" });
+  const progress = name => notify(name === "decoding"
+    ? { type: "decoding" }
+    : { type: "model", message: modelNames[name] + " hazırlanıyor…" });
   try {
-    if (voice !== voiceKey || !prompt) {
+    if (!quick && (voice !== voiceKey || !prompt)) {
       const next = await engine.encode(samples, progress);
       if (prompt) for (const tensor of Object.values(prompt)) tensor.dispose();
       prompt = next;
@@ -46,7 +48,7 @@ self.onmessage = async ({ data }) => {
     for (const [index, part] of parts.entries()) {
       notify({ type: "part", index });
       if (index === 0) progress("piper");
-      const audio = await speakWithVoice(part.text, part.intensity, progress);
+      const audio = quick ? await speak(part.text, part.intensity) : await speakWithVoice(part.text, part.intensity, progress);
       postMessage({ id, type: "audio", index, audio }, [audio.buffer]);
     }
     notify({ type: "done" });
