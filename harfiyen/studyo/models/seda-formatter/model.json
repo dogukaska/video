@@ -1,0 +1,22 @@
+{
+  "punct": [
+    "",
+    ",",
+    ".",
+    "?",
+    "!",
+    ":",
+    ";"
+  ],
+  "case": [
+    "lower",
+    "title",
+    "upper"
+  ],
+  "windowWords": 48,
+  "maxTokens": 128,
+  "files": {
+    "formatter.int8.onnx": 29598688,
+    "vocab.json": 326684
+  }
+}

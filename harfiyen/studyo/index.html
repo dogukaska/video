@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Türkçe ses ve videoyu cihazında yazıya dök, altyazıyı düzenle ve indir." />
+    <link rel="icon" href="/video/harfiyen/studyo/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/video/harfiyen/studyo/favicon-16.png" sizes="16x16" type="image/png" />
+    <meta name="theme-color" content="#16191d" />
+    <script>
+      try {
+        var t = localStorage.getItem("harfiyen.theme");
+        var light = t === "light" || (t !== "dark" && matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.dataset.theme = light ? "light" : "dark";
+      } catch (e) {}
+    </script>
+    <title>Harfiyen · Türkçe transkript ve altyazı</title>
+    <script type="module" crossorigin src="/video/harfiyen/studyo/assets/index-C42P3f6S.js"></script>
+    <link rel="stylesheet" crossorigin href="/video/harfiyen/studyo/assets/index-De9R97NN.css">
+  </head>
+  <body>
+    <div id="root">
+      <p>Harfiyen açılıyor…</p>
+    </div>
+  </body>
+</html>
