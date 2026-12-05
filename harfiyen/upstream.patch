@@ -759,6 +759,21 @@ index 2d58691..0979688 100644
      },
      [update],
    );
+diff --git a/src/main.tsx b/src/main.tsx
+index 335e655..0c7aaca 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -16,7 +16,9 @@ createRoot(document.getElementById("root")!).render(
+   </StrictMode>,
+ );
+ 
+-if (import.meta.env.PROD && "serviceWorker" in navigator) {
++// Keep model caching in the studio, but install the offline shell only when
++// the studio itself is the top-level page, not in a closing embedded frame.
++if (import.meta.env.PROD && window.top === window && "serviceWorker" in navigator) {
+   window.addEventListener("load", () => {
+     navigator.serviceWorker
+       .register(`${import.meta.env.BASE_URL}sw.js`)
 diff --git a/src/models.ts b/src/models.ts
 index 91d0631..1057236 100644
 --- a/src/models.ts
