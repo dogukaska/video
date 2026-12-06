@@ -5,7 +5,7 @@ Video ve ses dosyalarını düzenle, Türkçe konuşmaları metne çevir veya me
 - Videodan MP3 veya WAV çıkar. Bir bölümü GIF olarak indir. [Video Araçları](https://dogukaska.github.io/video/)
 - MP3, WAV, M4A, MP4, MOV ve desteklenen diğer dosyalardaki Türkçe konuşmayı yazıya çevir. Dosya sınırı 100 MB ve 30 dakikadır. [Sesi Yazıya Çevir](https://dogukaska.github.io/video/ses-yaziya/)
 - Türkçe konuşmayı yazıya dök, zaman kodlarını düzenle ve SRT ya da VTT altyazısı indir. Uyumlu tarayıcıda altyazıyı videoya yaz. [Harfiyen](https://dogukaska.github.io/video/harfiyen/) · [Harfiyen kullanım ve lisans bilgileri](harfiyen/README.md)
-- Türkçe metni hazır bir sesle ya da verdiğin ses örneğiyle WAV olarak indir. Hesabına giriş yaparak özel ses örneğini isteğe bağlı saklayabilir, değiştirebilir veya silebilirsin. [Metni Seslendir](https://dogukaska.github.io/video/seslendir/)
+- Türkçe metni hazır bir sesle veya verdiğin ses örneğiyle seslendir. **Sesi dönüştür** ile 2–9 saniyelik bir konuşmanın sözcüklerini ve ritmini koruyarak ses tınısını değiştir. Çıktı WAV olarak indirilir. Hesabına giriş yaparak ses örneğini isteğe bağlı saklayabilir, değiştirebilir veya silebilirsin. [Metni Seslendir](https://dogukaska.github.io/video/seslendir/)
 - Başlangıç ve bitiş zamanlarını seç. Sesi MP3 veya WAV olarak indir ya da videoyu kırpıp isteğe bağlı sessize alarak MP4 çıkar. [Ses Kırp](https://dogukaska.github.io/video/ses-kirp/) · [Video Düzenle](https://dogukaska.github.io/video/duzenle/)
 - Videodan tek kareyi PNG olarak indir veya zaman damgalı kareleri tek JPG’de birleştir. [Videodan Kare Al](https://dogukaska.github.io/video/kare/)
 
