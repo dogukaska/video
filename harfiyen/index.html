@@ -6,9 +6,23 @@
   <meta name="description" content="Harfiyen ile Türkçe ses ve videoyu yazıya dök, altyazıyı düzenle ve indir.">
   <title>Harfiyen · Dijital Çakı</title>
   <link rel="icon" href="./studyo/favicon-32.png" type="image/png">
+  <link rel="stylesheet" href="/ui-compact.css?v=20261206cam">
+  <script>
+    function syncStudioTheme() {
+      try {
+        const theme = localStorage.getItem("harfiyen.theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+        else delete document.documentElement.dataset.theme;
+      } catch {}
+    }
+    syncStudioTheme();
+    addEventListener("storage", event => {
+      if (event.key === "harfiyen.theme" || event.key === null) syncStudioTheme();
+    });
+  </script>
   <style>
     :root { color-scheme: light dark; }
-    body { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; height: 100dvh; font: .8125rem/1.35 system-ui, sans-serif; background: light-dark(#efede8, #1f2022); color: light-dark(#2e3033, #efede8); }
+    body { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; height: 100dvh; font: .8125rem/1.35 system-ui, sans-serif; color: light-dark(#2e3033, #efede8); }
     header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: env(safe-area-inset-top) 12px 0; border-bottom: 1px solid light-dark(#d8d5cf, #393b3d); }
     a { display: inline-flex; align-items: center; min-height: 36px; color: inherit; text-underline-offset: 2px; }
     main { min-height: 0; }
