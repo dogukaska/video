@@ -11,6 +11,10 @@ let worker, current, recorder, recordingTimer, openingMic = false;
 let referenceUrl, outputUrl;
 let counter = 0;
 let convertingVoice = false;
+let privateVoice, voiceAccount, voiceCloud, voiceHead;
+let voiceBusy = false, outputPrivate = false;
+const isPrivate = () => source() === "preset" && $("preset").value === "private";
+const selectedClip = () => isPrivate() ? privateVoice : take[source()];
 const source = () => sources.find(input => input.checked).value;
 const presetUrl = () => new URL("voices/" + $("preset").value + ".wav", import.meta.url).href;
 const quickVoice = () => !convertingVoice && source() === "preset" && $("preset").value === "piper";
@@ -40,21 +44,24 @@ function controls() {
   $("cancel").hidden = !busy;
   $("progress").hidden = !busy;
   const hasInput = convertingVoice ? $("original").files.length > 0 : /[\p{L}\p{N}]/u.test(text.value);
-  const enabled = !busy && !recording && (mode === "preset" || take[mode]) && hasInput;
+  const enabled = !busy && !recording && (mode === "preset" ? !isPrivate() || privateVoice : take[mode]) && hasInput;
+  $("save-private-voice").hidden = !voiceAccount || !take[mode];
+  $("delete-private-voice").hidden = !voiceAccount || !voiceHead?.parts;
+  $("save-private-voice").disabled = $("delete-private-voice").disabled = busy || recording || voiceBusy;
   $("generate").disabled = $("preview").disabled = !enabled;
   $("text-count").textContent = text.value.length.toLocaleString("tr") + " / 30.000";
 }
 
 function showReference() {
   const mode = source();
-  const clip = take[mode];
+  const clip = selectedClip();
   if (referenceUrl) URL.revokeObjectURL(referenceUrl);
   referenceUrl = clip ? URL.createObjectURL(clip.blob) : null;
   const player = $("voice-audio");
   player.pause();
-  if ((mode === "preset" && !quickVoice()) || clip) player.src = mode === "preset" ? presetUrl() : referenceUrl;
+  if ((mode === "preset" && !quickVoice() && !isPrivate()) || clip) player.src = clip ? referenceUrl : presetUrl();
   else { player.removeAttribute("src"); player.load(); }
-  player.hidden = quickVoice() || (mode !== "preset" && !clip);
+  player.hidden = quickVoice() || ((mode !== "preset" || isPrivate()) && !clip);
   $("voice-name").hidden = !clip;
   $("voice-name").textContent = clip?.name ?? "";
   controls();
@@ -80,7 +87,10 @@ async function decodeSample(blob, original = false) {
 }
 
 for (const input of sources) input.addEventListener("change", () => { status(""); showReference(); });
-$("preset").addEventListener("change", showReference);
+$("preset").addEventListener("change", () => {
+  showReference();
+  if (isPrivate()) loadPrivateVoice();
+});
 text.addEventListener("input", controls);
 $("original").addEventListener("change", () => { status(""); controls(); });
 for (const [id, convert] of [["text-mode", false], ["convert-mode", true]]) {
@@ -165,6 +175,7 @@ function render(job) {
   if (outputUrl) URL.revokeObjectURL(outputUrl);
   outputUrl = URL.createObjectURL(toWav(buffer));
   player.src = outputUrl;
+  outputPrivate = job.private;
   $("download").href = outputUrl;
   $("download").download = job.convert ? "dijital-caki-donusturulen-ses.wav" : job.preview ? "dijital-caki-onizleme.wav" : "dijital-caki-seslendirme.wav";
   $("result-title").textContent = job.preview ? "Kısa önizleme" : "Oluşturulan ses";
@@ -215,9 +226,9 @@ async function start(preview) {
   }
   if (preview) parts.splice(1);
   const mode = source();
-  const clip = take[mode];
+  const clip = selectedClip();
   const url = presetUrl();
-  const job = current = { id: ++counter, count: originalFile ? 1 : parts.length, preview, convert: Boolean(originalFile), pieces: [] };
+  const job = current = { id: ++counter, count: originalFile ? 1 : parts.length, preview, convert: Boolean(originalFile), private: isPrivate(), pieces: [] };
   status("Ses örneği hazırlanıyor…");
   $("progress").max = job.count;
   $("progress").removeAttribute("value");
@@ -255,3 +266,114 @@ showReference();
 
 // Hızlandırma bir sonraki gezinmede devreye girer. Açık sayfayı yenileme.
 if (navigator.serviceWorker) navigator.serviceWorker.register("compute-sw.js").catch(() => {});
+
+
+function clearPrivatePlayback() {
+  privateVoice = null;
+  worker?.terminate();
+  worker = null;
+  if (current) finish(current, "Oturum değişti. İşlem durduruldu.");
+  if (outputPrivate) {
+    $("output").pause();
+    $("output").removeAttribute("src");
+    $("output").load();
+    $("download").removeAttribute("href");
+    $("result").hidden = true;
+    if (outputUrl) URL.revokeObjectURL(outputUrl);
+    outputUrl = null;
+    outputPrivate = false;
+  }
+}
+
+function privateStatus(text) { $("private-status").textContent = text; }
+
+async function checkPrivateVoice() {
+  const cloud = voiceCloud;
+  if (!cloud) return;
+  const head = await cloud.head();
+  if (cloud !== voiceCloud) return;
+  const changed = voiceHead?.revision !== head?.revision;
+  if (changed) privateVoice = null;
+  voiceHead = head;
+  $("private-voice").hidden = $("private-voice").disabled = !head?.parts;
+  if (isPrivate() && !head?.parts) $("preset").value = convertingVoice ? "berrak" : "piper";
+  if (changed) {
+    showReference();
+    if (isPrivate()) await loadPrivateVoice();
+  } else controls();
+}
+
+async function loadPrivateVoice() {
+  const cloud = voiceCloud;
+  const head = voiceHead;
+  if (!head?.parts || !cloud || privateVoice) return;
+  privateStatus("Ses örneğin açılıyor…");
+  try {
+    const blob = await cloud.read(head, "audio/wav");
+    if (voiceCloud !== cloud || voiceHead !== head) return;
+    privateVoice = { blob, name: "Benim sesim", key: head.revision };
+    privateStatus("");
+    if (isPrivate()) showReference();
+  } catch {
+    if (voiceCloud === cloud) privateStatus("Ses örneğin açılamadı. Seçimi yeniden yapabilirsin.");
+  }
+}
+
+async function savePrivateVoice(remove = false) {
+  const cloud = voiceCloud;
+  const head = voiceHead;
+  const clip = take[source()];
+  if (!cloud || voiceBusy || (!remove && !clip)) return;
+  if (head?.parts && !confirm(remove ? "Hesabındaki ses örneği silinsin mi?" : "Hesabındaki ses örneği bu kayıtla değiştirilsin mi?")) return;
+  voiceBusy = true;
+  controls();
+  privateStatus(remove ? "Ses örneği siliniyor…" : "Ses örneğin kaydediliyor…");
+  try {
+    let wav = null;
+    if (!remove) {
+      const samples = await decodeSample(clip.blob);
+      const buffer = new AudioBuffer({ length: samples.length, sampleRate });
+      buffer.copyToChannel(samples, 0);
+      wav = toWav(buffer);
+    }
+    if (voiceCloud !== cloud) return;
+    await cloud.save(wav, head);
+    if (voiceCloud !== cloud) return;
+    await checkPrivateVoice();
+    privateStatus(remove ? "Hesaptaki ses silindi." : "Benim sesim hesabına eklendi.");
+  } catch (error) {
+    if (voiceCloud === cloud) {
+      privateStatus(error instanceof Error ? error.message : "Ses örneği kaydedilemedi. Yeniden dene.");
+      await checkPrivateVoice().catch(() => {});
+    }
+  } finally {
+    voiceBusy = false;
+    controls();
+  }
+}
+
+$("save-private-voice").addEventListener("click", () => savePrivateVoice());
+$("delete-private-voice").addEventListener("click", () => savePrivateVoice(true));
+window.addEventListener("focus", () => {
+  if (!voiceBusy) checkPrivateVoice().catch(() => {});
+});
+import("/hesap/cloud.js?v=1").then(async module => {
+  if (!await module.available()) return;
+  $("voice-account").hidden = false;
+  const client = await module.connect();
+  const setSession = session => {
+    const userId = session?.user.id ?? null;
+    if (userId === (voiceAccount ?? null)) return;
+    if (voiceAccount) clearPrivatePlayback();
+    voiceAccount = userId;
+    voiceCloud = userId ? module.backups(client, userId, "voice") : null;
+    voiceHead = null;
+    $("voice-login").hidden = Boolean(userId);
+    $("private-voice").hidden = $("private-voice").disabled = true;
+    if (isPrivate()) $("preset").value = convertingVoice ? "berrak" : "piper";
+    showReference();
+    setTimeout(() => checkPrivateVoice().catch(() => privateStatus("Hesaptaki ses kontrol edilemedi.")), 0);
+  };
+  setSession(await module.currentSession());
+  client.auth.onAuthStateChange((_, session) => setSession(session));
+}).catch(() => {});

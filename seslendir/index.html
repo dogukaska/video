@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/tool.css?v=20261126d">
 <link rel="stylesheet" href="style.css?v=1">
 <script src="/theme.js?v=20261126c"></script>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=20261206"></script>
 </head>
 <body>
 <main class="tool">
@@ -38,6 +38,7 @@
       <label for="preset">Hazır ses</label>
       <select id="preset">
         <option id="quick-voice" value="piper">Türkçe · Hızlı</option>
+        <option id="private-voice" value="private" hidden disabled>Benim sesim</option>
         <optgroup label="Kadın sesleri">
           <option value="berrak">Berrak · Dengeli</option>
           <option value="duru">Duru · Net</option>
@@ -62,6 +63,14 @@
       <p class="intro">İlk 12 saniye kullanılır. Boyut sınırı 25 MB.</p>
     </div>
     <p id="voice-name" class="intro" hidden></p>
+    <div id="voice-account" hidden>
+      <a id="voice-login" href="/hesap/">Sesini saklamak için giriş yap</a>
+      <div class="row">
+        <button id="save-private-voice" type="button" hidden>Benim sesim olarak kaydet</button>
+        <button id="delete-private-voice" type="button" hidden>Hesaptaki sesi sil</button>
+      </div>
+      <p id="private-status" class="intro" role="status"></p>
+    </div>
     <audio id="voice-audio" controls preload="none" aria-label="Ses örneğini dinle"></audio>
   </fieldset>
 
