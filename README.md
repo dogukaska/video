@@ -1,23 +1,18 @@
-# Video Araçları
+# Video ve Ses Araçları
 
-Videonun sesini MP3/WAV olarak çıkarır, bir parçasını GIF yapar. Her şey tarayıcıda; dosya hiçbir yere yüklenmez.
+Video ve ses dosyalarını düzenle, Türkçe konuşmaları metne çevir veya metni seslendir. [Video Araçları’nı aç](https://dogukaska.github.io/video/)
 
-[Sesi Yazıya Çevir](https://dogukaska.github.io/video/ses-yaziya/) ses dosyaları ile MP4, MOV, WebM ve diğer video dosyalarındaki Türkçe konuşmayı metne çevirir. Dosya sınırı 100 MB ve 30 dakikadır.
+- Videodan MP3 veya WAV çıkar. Bir bölümü GIF olarak indir. [Video Araçları](https://dogukaska.github.io/video/)
+- MP3, WAV, M4A, MP4, MOV ve desteklenen diğer dosyalardaki Türkçe konuşmayı yazıya çevir. Dosya sınırı 100 MB ve 30 dakikadır. [Sesi Yazıya Çevir](https://dogukaska.github.io/video/ses-yaziya/)
+- Türkçe konuşmayı yazıya dök, zaman kodlarını düzenle ve SRT ya da VTT altyazısı indir. Uyumlu tarayıcıda altyazıyı videoya yaz. [Harfiyen](https://dogukaska.github.io/video/harfiyen/) · [Harfiyen kullanım ve lisans bilgileri](harfiyen/README.md)
+- Türkçe metni hazır bir sesle ya da verdiğin ses örneğiyle WAV olarak indir. Hesabına giriş yaparak özel ses örneğini isteğe bağlı saklayabilir, değiştirebilir veya silebilirsin. [Metni Seslendir](https://dogukaska.github.io/video/seslendir/)
+- Başlangıç ve bitiş zamanlarını seç. Sesi MP3 veya WAV olarak indir ya da videoyu kırpıp isteğe bağlı sessize alarak MP4 çıkar. [Ses Kırp](https://dogukaska.github.io/video/ses-kirp/) · [Video Düzenle](https://dogukaska.github.io/video/duzenle/)
+- Videodan tek kareyi PNG olarak indir veya zaman damgalı kareleri tek JPG’de birleştir. [Videodan Kare Al](https://dogukaska.github.io/video/kare/)
 
-[Metni Seslendir](https://dogukaska.github.io/video/seslendir/) Türkçe metni dokuz hazır sesle veya verdiğin ses örneğiyle WAV’a çevirir. Uzun metinde ton etiketleri kullanabilirsin. Sesi Dönüştür bölümünde 2–9 saniyelik bir konuşmayı seçtiğin sesle oluşturabilirsin. Modeller ilk kullanımda indirilir ve işlem tarayıcıda yapılır.
+İşlem dosyaları ve metinler tarayıcıda işlenir. Hesabına sakladığın ses örneği buluta gönderilir. Konuşma ve ses modelleri ilk kullanımda indirilir. Süre ve biçim desteği cihaz ve tarayıcıya göre değişebilir.
 
-Hızlı Türkçe sesi, tını dönüştürme modeline ihtiyaç duymadan WAV üretir. Türkçe metin, [Piper tr_TR dfki](https://huggingface.co/rhasspy/piper-voices/tree/main/tr/tr_TR/dfki/medium) ile okunur. Model kartında eğitim verisinin lisansı CC BY-NC-SA 4.0 olarak belirtilir. [Chatterbox](https://github.com/resemble-ai/chatterbox) ses örneğinin tınısını uygular. Piper’ın eSpeak tabanlı sesbirim modülü ve verileri yayımlanmış npm paketlerinin sabit sürümlerinden yüklenir. [Derleme kaynağı](https://github.com/diffusionstudio/piper-wasm/tree/69522c832bd52d7c16389e9a8aee568065027689)
+## Kaynaklar ve lisanslar
 
-Adres: https://dogukaska.github.io/video/
+Harfiyen, Özcan Çelik’in MIT lisanslı [Harfiyen](https://github.com/ozcancelik/harfiyen) projesinden uyarlanmıştır. [Lisanslar ve atıflar](harfiyen/licenses/README.md)
 
-Tarayıcının açamadığı videolar (ör. iPhone HEVC .mov) için yedek çözücü: [ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm) (çekirdek GPL-2.0+).
-
-Kütüphaneler: [lamejs](https://github.com/zhuker/lamejs) (LGPL-3.0, MP3), [gifenc](https://github.com/mattdesl/gifenc) (MIT, GIF).
-
-Video Araçları’nda ses çıkarma ve GIF oluşturma özelliklerine Claude, videodaki konuşmayı yazıya çevirme ve Türkçe konuşma tanıma testlerine OpenAI Codex katkıda bulundu.
-
-[Video Düzenle](https://dogukaska.github.io/video/duzenle/) videoyu seçilen zaman aralığına kırpar, isteğe bağlı olarak sesi kaldırır ve cihazda H.264 MP4 üretir. Araç ve tarayıcı doğrulaması OpenAI Codex desteğiyle geliştirildi.
-
-[Harfiyen](https://dogukaska.github.io/video/harfiyen/) Türkçe yazıya döküm ve video altyazısı için Özcan Çelik’in MIT lisanslı [Harfiyen projesini](https://github.com/ozcancelik/harfiyen) kullanır. Video Araçları’na entegrasyon ve tarayıcı denetimleri OpenAI Codex desteğiyle yapıldı. [Derleme ve lisans bilgileri](harfiyen/README.md)
-
-[Videodan Kare Al](https://dogukaska.github.io/video/kare/) tarayıcının oynatabildiği bir videoda seçilen anı özgün çözünürlükte PNG olarak kaydeder. Kare özeti, videonun eşit aralıklı 4, 9 veya 16 karesini zaman damgalarıyla tek bir JPG’de birleştirir.
+Hızlı Türkçe ses, [Piper tr_TR dfki](https://huggingface.co/rhasspy/piper-voices/tree/main/tr/tr_TR/dfki/medium) kullanır. Model kartında eğitim verisi lisansı CC BY-NC-SA 4.0 olarak belirtilir. Ses örneği için [Chatterbox](https://github.com/resemble-ai/chatterbox), Piper sesbirim modülü için [piper-wasm](https://github.com/diffusionstudio/piper-wasm/tree/69522c832bd52d7c16389e9a8aee568065027689) kullanılır. Diğer kaynaklar [ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm) (çekirdek GPL-2.0+), [lamejs](https://github.com/zhuker/lamejs) (LGPL-3.0) ve [gifenc](https://github.com/mattdesl/gifenc) (MIT).
