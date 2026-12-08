@@ -40,7 +40,36 @@ function positive(value) {
   return Number.isFinite(number) && number > 0 ? number : 0;
 }
 
-export async function exportMP4(source, { start, end, mute }, onProgress) {
+/**
+ * Boyut sınırı için görüntü bit hızı ve en büyük yükseklik. targetBytes yoksa null.
+ * Ses 96 kb/sn; kapsayıcı payı için hedefin %92'si kullanılır.
+ */
+export function sizePlan(targetBytes, length, hasAudio, factor = 0.92) {
+  if (!targetBytes) return null;
+  const audio = hasAudio ? 96_000 : 0;
+  const video = Math.floor((targetBytes * 8 * factor) / length - audio);
+  if (video < 120_000) throw new Error("Bu süre için boyut sınırı çok düşük. Daha kısa bir bölüm seç veya sınırı büyüt.");
+  // düşük bit hızında daha küçük çözünürlük daha net görünür
+  const height = video < 500_000 ? 480 : video < 1_400_000 ? 720 : video < 3_500_000 ? 1080 : 0;
+  return { video, audio, height };
+}
+
+export async function exportMP4(source, options, onProgress) {
+  const { ff, path } = source;
+  const length = options.end - options.start;
+  let plan = options.targetBytes ? sizePlan(options.targetBytes, length, source.hasAudio && !options.mute) : null;
+  for (let attempt = 0; ; attempt++) {
+    const blob = await encodeOnce(source, options, plan, onProgress);
+    // tek geçişli kodlama hedefi biraz aşabilir; aşarsa daha düşük bit hızıyla bir kez daha dene
+    if (!plan || blob.size <= options.targetBytes || attempt === 1) {
+      if (plan && blob.size > options.targetBytes) throw new Error("Video sınırın altına indirilemedi. Daha kısa bir bölüm seç.");
+      return blob;
+    }
+    plan = sizePlan(options.targetBytes, length, source.hasAudio && !options.mute, 0.92 * options.targetBytes / blob.size * 0.95);
+  }
+}
+
+async function encodeOnce(source, { start, end, mute }, plan, onProgress) {
   const { ff, path } = source;
   const length = end - start;
   const progress = ({ time }) => {
@@ -51,9 +80,13 @@ export async function exportMP4(source, { start, end, mute }, onProgress) {
     const result = await ff.exec([
       "-hide_banner", "-ss", start.toFixed(6), "-i", path, "-t", length.toFixed(6),
       "-map", "0:V:0",
-      ...(mute ? ["-an"] : ["-map", "0:a:0?", "-c:a", "aac", "-b:a", "160k"]),
-      "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
-      "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "fast", "-crf", "22", "-threads", "1",
+      ...(mute ? ["-an"] : ["-map", "0:a:0?", "-c:a", "aac", "-b:a", plan ? "96k" : "160k"]),
+      "-vf", plan?.height
+        ? `scale=-2:'min(${plan.height},ih)':flags=bicubic,pad=ceil(iw/2)*2:ceil(ih/2)*2`
+        : "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+      "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", plan ? "veryfast" : "fast",
+      ...(plan ? ["-b:v", String(plan.video), "-maxrate", String(Math.round(plan.video * 1.3)), "-bufsize", String(plan.video * 2)] : ["-crf", "22"]),
+      "-threads", "1",
       "-movflags", "+faststart", outputPath,
     ]);
     if (result !== 0) throw new Error("Video işlenemedi. Geçerli bir video veya daha kısa bir bölüm dene.");

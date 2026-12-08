@@ -1,4 +1,4 @@
-import { exportMP4, openVideo } from "./engine.js?v=1";
+import { exportMP4, openVideo } from "./engine.js?v=2";
 
 const $ = id => document.getElementById(id);
 const picker = $("file");
@@ -79,7 +79,8 @@ function readOptions(duration) {
   if (requested > duration && requested - duration > 0.0005) throw new Error("Bitiş, video süresini geçemez.");
   const to = Math.min(requested, duration);
   if (from >= to) throw new Error("Bitiş, başlangıçtan sonra olmalı.");
-  return { start: from, end: to, mute: mute.checked };
+  const mb = Number($("limit").value);
+  return { start: from, end: to, mute: mute.checked, targetBytes: mb ? mb * 1024 * 1024 : 0 };
 }
 
 async function readVideo(current, job) {
@@ -122,7 +123,10 @@ picker.addEventListener("change", async () => {
     const source = await readVideo(current, job);
     if (controller !== job) return;
     current.duration = source.duration;
+    const keepLimit = $("limit").value;
     form.reset();
+    $("limit").value = keepLimit;
+    $("limit").dispatchEvent(new Event("change"));
     mute.disabled = !source.hasAudio;
     $("duration").textContent = "Toplam süre " + format.format(source.duration) + " sn";
     form.hidden = false;
@@ -162,7 +166,7 @@ form.addEventListener("submit", async event => {
   try {
     const source = engine ?? await readVideo(current, job);
     if (controller !== job) return;
-    report("MP4 hazırlanıyor…");
+    report(options.targetBytes ? "Video küçültülüyor… Bu birkaç dakika sürebilir." : "MP4 hazırlanıyor…");
     const result = await exportMP4(source, options, percent => {
       if (controller === job) progress.value = percent;
     });
@@ -173,7 +177,7 @@ form.addEventListener("submit", async event => {
     download.download = (current.file.name.replace(/\.[^.]+$/, "") || "video") + "-duzenlendi.mp4";
     download.hidden = false;
     setBusy(false);
-    report("MP4 hazır.");
+    report("MP4 hazır · " + new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 }).format(result.size / 1048576) + " MB.");
   } catch (error) {
     finishError(error, job);
   }
@@ -195,3 +199,12 @@ window.addEventListener("pagehide", () => {
   releaseEngine();
   setBusy(false);
 });
+
+// ?boyut=16 ile boyut sınırı hazır gelir (menüdeki "Videoyu Küçült")
+{
+  const preset = new URLSearchParams(location.search).get("boyut");
+  if ([...$("limit").options].some((o) => o.value === preset)) $("limit").value = preset;
+  const note = () => { $("limit-note").hidden = $("limit").value === "0"; };
+  $("limit").addEventListener("change", note);
+  note();
+}
