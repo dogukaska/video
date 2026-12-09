@@ -22,20 +22,25 @@
   </script>
   <style>
     :root { color-scheme: light dark; }
-    body { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; height: 100dvh; font: .8125rem/1.35 system-ui, sans-serif; color: light-dark(#2e3033, #efede8); }
+    body { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100vh; height: 100dvh; font: .8125rem/1.35 system-ui, sans-serif; color: light-dark(#2e3033, #efede8); }
     header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: env(safe-area-inset-top) 12px 0; border-bottom: 1px solid light-dark(#d8d5cf, #393b3d); }
     a { display: inline-flex; align-items: center; min-height: 36px; color: inherit; text-underline-offset: 2px; }
+    .dc-tool-account { width: 34px; height: 34px; margin-block: 1px; }
     main { min-height: 0; }
+    .dc-tool-footer { margin: 0; padding: 3px 12px env(safe-area-inset-bottom); border-top: 1px solid light-dark(#d8d5cf, #393b3d); }
     iframe { display: block; width: 100%; height: 100%; border: 0; }
   </style>
+<link rel="stylesheet" href="/footer-links.css?v=1">
+<script type="module" src="/hesap/tool-avatar.js?v=1"></script>
 </head>
 <body>
-  <header>
+  <header data-dc-account-host>
     <a href="/#video">← Uygulamalar</a>
     <a href="https://github.com/ozcancelik/harfiyen" target="_blank" rel="noopener noreferrer">Harfiyen · Kaynak kodu</a>
   </header>
   <main>
     <iframe title="Harfiyen stüdyosu" src="./studyo/" allow="microphone 'self'; fullscreen 'self'"></iframe>
   </main>
+  <footer class="dc-tool-footer"><nav class="dc-footer-links" aria-label="Uygulama bağlantıları"><a href="https://github.com/dogukaska/video">GitHub</a><span aria-hidden="true">·</span><a href="https://dogukaska.github.io/">Dijital Çakı</a><span aria-hidden="true">·</span><a href="https://instagram.com/dogukaska">dogukaska</a></nav></footer>
 </body>
 </html>
